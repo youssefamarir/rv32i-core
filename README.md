@@ -1,5 +1,7 @@
 # RV32I Processor in SystemVerilog
 
+**Skills shown:** RTL design in SystemVerilog, pipelined CPU architecture, hazard handling, self-checking regression, reference-model and mutation-based verification.
+
 A single-cycle and a five-stage pipelined RV32I processor in SystemVerilog, verified against an independent Python ISA model, with a triggerable pipeline trace buffer.
 
 ![datapath](evidence/01-datapath.svg)
