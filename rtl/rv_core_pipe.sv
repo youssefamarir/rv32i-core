@@ -328,4 +328,29 @@ module rv_core_pipe #(
       end
     end
   end
+`ifndef SYNTHESIS
+  // Sample before NBA updates, then check their effects on the next edge.
+  logic check_hold, check_kill;
+  logic [31:0] held_pc, held_id;
+  always @(posedge clk) begin
+    check_hold <= !rst && stall_eff;
+    check_kill <= !rst && kill_d;
+    held_pc <= pc_f;
+    held_id <= d_inst;
+    if (!rst) begin
+      if (check_hold)
+        assert (pc_f == held_pc && d_inst == held_id && !e_valid)
+          else $fatal(1, "FAIL interlock");
+      if (check_kill)
+        assert (!d_valid && !e_valid) else $fatal(1, "FAIL squash");
+      assert (!wb_rf_wen || (w_rd != 0 && wb_retire)) else $fatal(1, "FAIL register write");
+      if (d_commit)
+        assert (m_valid && !kill_m && !d_misaligned && !d_access_fault &&
+                $countones(d_be) == (1 << d_size)) else $fatal(1, "FAIL store");
+      if (FORWARD != 0 && e_valid && e_uses_rs1 && e_rs1 != 0 &&
+          m_valid && m_rf_we && m_rd == e_rs1)
+        assert (fwd_a == FW_MEM) else $fatal(1, "FAIL bypass priority");
+    end
+  end
+`endif
 endmodule

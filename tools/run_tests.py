@@ -386,7 +386,8 @@ class Regression:
                      "--no-selftest", "--no-random", "--no-trace", flag,
                      "--log", rel(BUILD / f"selftest{flag.replace('--', '_')}.log")], timeout=600)
             self.runs += 1
-            if p.returncode != 0:
+            expected = "reference signature" if flag == "--inject-failure" else "first mismatch"
+            if p.returncode == 1 and expected in p.stdout and "RESULT: FAIL" in p.stdout:
                 self.log(f"  pass {what}: regression exited with code {p.returncode} as required")
             else:
                 self.fail(f"self-test {flag}: regression passed but should have failed")
@@ -452,6 +453,10 @@ def main():
     reg.versions()
     reg.compile_rtl()
     manifest = json.loads((ROOT / "tools" / "tests.json").read_text())
+    if not reg.configs or (args.configs and set(args.configs) - {c[0] for c in CONFIGS}):
+        ap.error("unknown configuration")
+    if args.only and set(args.only) - {t["name"] for t in manifest["tests"]}:
+        ap.error("unknown program")
     reg.directed(manifest)
     if not args.no_random and not args.only:
         reg.random_tests(manifest)

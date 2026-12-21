@@ -1,0 +1,3 @@
+  1000.00ns INFO     cocotb.regression                  check_branch.compare passed
+                                                        ** check_branch.compare           PASS        1000.00           0.01      76930.06  **
+                                                        ** TESTS=1 PASS=1 FAIL=0 SKIP=0               1000.00           0.02      55938.22  **
