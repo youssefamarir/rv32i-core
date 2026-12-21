@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
 module rv_top #(
+  parameter ROM_FILE = "",
   parameter int PIPELINE    = 0,
   parameter int FORWARD     = 1,
   parameter int TRACE_DEPTH = 16,
@@ -48,7 +49,7 @@ module rv_top #(
   logic [1:0]  d_size;
   logic [3:0]  d_be;
 
-  rv_mem u_mem (
+  rv_mem #(.ROM_FILE(ROM_FILE)) u_mem (
     .clk(clk), .rst(rst),
     .i_addr(i_addr), .i_rdata(i_rdata), .i_fault(i_fault),
     .d_addr(d_addr), .d_load(d_load), .d_store(d_store), .d_size(d_size),

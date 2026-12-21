@@ -1,3 +1,16 @@
 build/
 __pycache__/
 *.pyc
+
+*.lic
+.Xil/
+*.jou
+vivado*.log
+xsim.dir/
+*.pb
+x*.log
+clockInfo.txt
+vivado_featurestore.json
+*.wdb
+vivado_pid*.str
+.venv/
