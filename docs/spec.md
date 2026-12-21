@@ -9,7 +9,7 @@
 | Instruction ROM | 4 KiB at `0x00000000`, 1,024 words, combinational read, loaded from a 1,024-line hex file. Data loads from ROM are allowed (C constants). |
 | Data RAM | 4 KiB at `0x00010000`, combinational read, rising-edge write with four byte enables. |
 | Signature register | 32-bit word at `0x80000000`. Word stores set it; word loads read it back. |
-| Address conventions | Byte addresses on all CPU ports. ROM/RAM word index = `(addr - BASE) >> 2`. RAM contents are undefined to programs until written; the simulator zero-fills them only for determinism. Registers other than `x0` start as `X` in RTL, so a program that reads an uninitialized register fails the reference comparison. |
+| Address conventions | Byte addresses on all CPU ports. ROM/RAM word index = `(addr - BASE) >> 2`. RAM contents are undefined to programs until written; the simulator and FPGA boot image zero-fill them for determinism. A warm reset preserves RAM. Registers other than `x0` start as `X` in RTL, so a program that reads an uninitialized register fails the reference comparison. |
 | Execution environment | Bare-metal. Any trap stops the core and reports a stop record (cause, PC). No trap handler. |
 | Instruction alignment | 4 bytes. A taken branch or jump to a target with `target[1] = 1` stops with `INST_MISALIGNED` at the branch/jump PC. JALR clears bit 0 before the check. A not-taken branch never checks its target. |
 | Data alignment | Misaligned halfword and word accesses trap (`LOAD_MISALIGNED` / `STORE_MISALIGNED`). Alignment is checked before mapping. |

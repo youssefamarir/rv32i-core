@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RV32I • Trace lab</title>
+<style>
+body{background:#0b1827;color:#ecf5ff;max-width:900px;margin:7vh auto;padding:0 4%;font:17px/1.55 system-ui}
+small,b{color:#5fe2c5;letter-spacing:.12em}section{display:grid;grid-template-columns:repeat(5,1fr);gap:1vw;margin:2em 0}
+article,aside{background:#172e43;padding:1em;border-radius:10px}article{padding:1em .2em;text-align:center;border-top:4px solid #58d8c2}
+code{display:block;font-size:clamp(13px,3vw,24px)}button,select{font:inherit;padding:.4em;border-radius:6px;border:none;margin:.2em}
+input{width:100%;accent-color:#5fe2c5}strong{color:#ffd488}pre{white-space:pre-wrap}h1{margin:.2em 0}
+</style>
+<small>RV32I / ICARUS VCD</small><h1>Pipeline trace lab</h1>
+<select id="test" aria-label="Program"></select> <button id="back">←</button><button id="next">→</button> <span id="cycle"></span>
+<input type="range" id="slider" min="0" value="0" aria-label="Cycle">
+<section id="pipe"></section><aside id="info"></aside>
+<p>Stage PCs are hexadecimal byte addresses immediately before the rising edge. A dash marks a bubble. Register values include writes at that edge. Only written registers are shown. RF means the operand came from decode.</p>
+<script>
+const traces=/*DATA*/, el=id=>document.getElementById(id), t=el('test'), s=el('slider')
+Object.keys(traces).forEach(k=>t.add(new Option(k,k)))
+function draw(){
+ const rows=traces[t.value];s.max=rows.length-1
+ const [pc,fw,stall,redirect,event,regs]=rows[s.value]
+ el('cycle').textContent='Cycle '+s.value+' / '+s.max
+ el('pipe').innerHTML=pc.map((p,i)=>'<article><b>'+['IF','ID','EX','MEM','WB'][i]+'</b><code>'+(p===null?'—':p.toString(16).padStart(4,'0'))+'</code></article>').join('')
+ el('info').innerHTML='<strong>'+(stall?'Hold IF and ID · insert bubble':redirect?'Redirect · squash younger slots':'No stall or redirect')+'</strong><p>EX inputs A / B &nbsp; '+fw.join(' / ')+'</p>'+event+'<pre>'+Object.entries(regs).map(r=>r.join(' = ')).join('   ')+'</pre>'
+}
+t.onchange=()=>{s.value=0;draw()};s.oninput=draw
+el('back').onclick=()=>{s.stepDown();draw()};el('next').onclick=()=>{s.stepUp();draw()};draw()
+</script>

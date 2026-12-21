@@ -357,6 +357,3 @@ Check Type        Corner  Lib Pin     Reference Pin  Required(ns)  Actual(ns)  S
 Min Period        n/a     FDRE/C      n/a            1.000         25.000      24.000               cpu/g_pipe.u_core/d_ffault_reg/C
 Low Pulse Width   Slow    RAMD32/CLK  n/a            1.250         12.500      11.250               cpu/g_pipe.u_core/u_rf/regs_reg_r1_0_31_0_5/RAMA/CLK
 High Pulse Width  Slow    RAMD32/CLK  n/a            1.250         12.500      11.250               cpu/g_pipe.u_core/u_rf/regs_reg_r1_0_31_0_5/RAMA/CLK
-
-
-

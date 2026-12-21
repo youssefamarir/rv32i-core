@@ -45,7 +45,7 @@ The WB-stage store gate is redundant with the MEM-stage kill (every stop passes 
 
 ## Memory timing
 
-Combinational ROM and RAM reads keep both cores simple and give the one-bubble load-use behavior. They map to distributed RAM or registers, not synchronous block RAM. An FPGA build with block RAM needs an extra fetch stage or a wait cycle. This project has not been synthesized or run on a board.
+Combinational ROM and RAM reads keep both cores simple and give the one-bubble load-use behavior. They map to distributed RAM or registers, not synchronous block RAM. An FPGA build with block RAM needs an extra fetch stage or a wait cycle. The [Artix-7 experiment](report.md) implements distributed memory. Physical operation is untested.
 
 ## Retirement interface
 

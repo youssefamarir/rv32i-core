@@ -50,5 +50,3 @@ RTSTAT-10#1 Warning
 No routable loads
 1 net(s) have no routable loads. The problem bus(es) and/or net(s) are cpu/u_mem/written.
 Related violations: <none>
-
-
