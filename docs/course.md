@@ -2,6 +2,10 @@
 
 Work through one section at a time. In each lab, write a prediction, run the experiment, then use the answer to explain any disagreement. Source paths are relative to the repository root. [Setup and commands](report.md#reproduction) · [Datapath](../evidence/01-datapath.svg) · [Open the downloaded trace lab locally](pipeline.html). All viewer cycles are sampled from Icarus VCDs before rising edges, with committed register values shown after that edge.
 
+![Measured load-use dependency at cycle six](../evidence/trace-lab.png)
+
+Cycle 6 in the replay. The LW in EX is producing t0 for the ADDI in ID. Step forward twice to see the bubble followed by WB forwarding.
+
 ## 1 · Digital logic
 
 A wire carries a value. A gate transforms it. A flip-flop remembers a value at a clock edge. A mux selects one of several values. A latch is transparent while enabled, which can produce accidental memory if a combinational path lacks a default.

@@ -1,5 +1,7 @@
 """Export Icarus pre-edge state for a small offline pipeline viewer."""
 import json
+import re
+import html
 from pathlib import Path
 
 
@@ -43,4 +45,16 @@ def samples(test):
 data = {t:samples(t) for t in ('p_loaduse','p_branch_flush','p_fwd','p_store_fwd','p_jalr_fwd')}
 assert data['p_loaduse'][6][2] and data['p_branch_flush'][5][3]
 assert any('0000002a @ 80000000' in row[4] for row in data['p_loaduse'])
-Path('docs/pipeline.html').write_text(Path('tools/viewer.html').read_text(encoding='utf8').replace('/*DATA*/', json.dumps(data)),encoding='utf8')
+assembly = {}
+for test in data:
+    listing = Path(f'build/tests/{test}/{test}.dis').read_text()
+    assembly[test] = {}
+    for line in listing.splitlines():
+        match = re.match(r'^\s*([a-f0-9]+):\s+[a-f0-9]{8}\s+([^<#]+)', line)
+        if match:
+            pc, op = match.groups()
+            assembly[test][int(pc, 16)] = html.escape(" ".join(op.split()))
+assert assembly["p_loaduse"][16].startswith("lw ")
+template = Path("tools/viewer.html").read_text(encoding="utf8")
+page = template.replace("/*DATA*/", json.dumps(data)).replace("/*ASM*/", json.dumps(assembly))
+Path("docs/pipeline.html").write_text(page, encoding="utf8")
