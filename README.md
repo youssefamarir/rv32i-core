@@ -1,8 +1,8 @@
 # RV32I Processor in SystemVerilog
 
-**Skills shown:** RTL design in SystemVerilog, pipelined CPU architecture, hazard handling, self-checking regression, reference-model and mutation-based verification.
+A five-stage SystemVerilog processor with selectable forwarding, a single-cycle comparison core and an on-chip trace design. Forwarding reduced cycles by **29.3%** on a C sorting workload. The forwarded core routed in **1,995 LUTs** on an XC7A100T with a 25 ns out-of-context constraint.
 
-A single-cycle and a five-stage pipelined RV32I processor in SystemVerilog, verified against an independent Python ISA model, with a triggerable pipeline trace buffer.
+[Engineering report](docs/report.md) · [Reproduce the build](docs/report.md#reproduction) · [Course and labs](docs/course.md) · [Trace viewer](docs/pipeline.html) · [Interview guide](docs/interview.md)
 
 ![datapath](evidence/01-datapath.svg)
 
@@ -15,21 +15,20 @@ A single-cycle and a five-stage pipelined RV32I processor in SystemVerilog, veri
 
 ## Results
 
-Measured on Windows 11 with Icarus Verilog 13.0 and riscv32-esp-elf-gcc 14.2.0 from PlatformIO ([evidence/regression.log](evidence/regression.log)).
+Ubuntu 24.04 under WSL, GCC 13.2, Icarus 12. [Regression log](evidence/validated.log) · [Results JSON](evidence/results.json) · [Functional bins](evidence/bins.txt)
 
-| | |
-| --- | --- |
-| Programs | 48: 38 directed, 10 seeded random (seeds 1-10) |
-| Simulations | 149, each compared record by record with the reference model |
-| Compared retirement events | 38,109 |
-| Mutation check | 13 of 13 injected RTL bugs caught ([evidence/mutation.log](evidence/mutation.log)) |
+* 38 directed programs and 10 seeded programs × 3 configurations = 144 differential simulations. All 38,385 retirement and stop records matched. Three trace tests and two negative controls brought the total to 149.
+* [13/13 mutations detected](evidence/isolated.log). The first-operand forwarding priority assertion caught a stale bypass. A separate cocotb unit test and [SAT proof](evidence/formal.txt) check the branch comparator.
+* Vivado 2026.2 routed both Artix-7 targets. XSIM reproduced the checksum after reset at RTL and on both synthesized and routed functional netlists. No physical testing or bitstream. Board clock skew and I/O remain outside this experiment.
 
-Cycles for identical retirement streams and signatures:
-
-| Workload | Retired | Single-cycle | Pipeline, forwarding off | Pipeline, forwarding on | Cycle reduction from forwarding |
+| Workload | Retired | Single-cycle | Interlocked | Forwarded | Cycle reduction |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `demo.c` (fill, insertion sort, checksum, `-O2`) | 7,301 | 7,302 | 12,442 | 9,130 | 26.6% |
-| 10 random programs | 4,743 | 4,753 | 8,743 | 5,772 | 34.0% |
+| C fill, insertion sort and checksum | 7,393 | 7,394 | 13,089 | 9,258 | 29.3% |
+| Seeds 1–10 | 4,743 | 4,753 | 8,743 | 5,772 | 34.0% |
+
+![Vivado Device view of the routed XC7A100T checkpoint](evidence/device.png)
+
+The cyan placement cluster shows the demo system in the XC7A100T device view. See the [timing report](evidence/xc7a100tcsg324-1/route-timing.rpt) for path delays.
 
 Cycle reduction = (cycles_off - cycles_on) / cycles_off. Cycle counts depend on the compiler, so `demo.c` built with a different GCC gives different numbers.
 
@@ -96,8 +95,9 @@ rtl/        processor, decoder, ALU, branch unit, register file, memory wrapper,
 sim/        self-checking testbenches and source list
 firmware/   smoke test, directed tests, C demo, startup code, linker script
 tools/      ROM conversion, reference model, random generator, regression, trace decoder, evidence
+fpga/       Artix wrapper, XDC and Vivado scripts
 docs/       spec, architecture, test matrix, bugs
 evidence/   images, logs, VCDs
 ```
 
-The results are from RTL simulation with fixed-latency memory. FPGA timing and board operation have not been measured.
+The numbered regression and trace images preserve the original Windows run. Use the linked Ubuntu report for the current measurements.
