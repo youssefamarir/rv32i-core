@@ -1,0 +1,4 @@
+INFO: [XSIM 43-3452] SDF backannotation was successful for SDF file "build/xc7a100tcsg324-1/timing.sdf", for root module "boot_tb/dut".
+Time resolution is 1 ps
+PASS boot and restart 742f8832
+$finish called at time : 233025 ns

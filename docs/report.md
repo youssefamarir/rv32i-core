@@ -39,6 +39,18 @@ Zero TNS, THS, routing errors, DSP and block RAM use on both. All 135/50 RAM til
 
 **Important limits.** No unconstrained internal endpoints, but Vivado warned that HD.CLK_SRC and reset partition placement were unspecified. Clock skew and boundary delays may change in a parent design. The small hold margins warrant rechecking. Both DRC reports flag CFGBVS-1 (board voltage unspecified) and RTSTAT-10 (written has no internal routable load). OOC omits some connectivity checks. The tool also warned about tile splitting during export. Unused output ports, low instruction address bits and pruned trace storage are expected. No bitstream from this subsystem.
 
+### Post-route delay experiment
+
+On the 100T, export a timesim netlist and slow process corner SDF from the routed checkpoint. XSIM reported successful annotation at boot_tb/dut. A 25 ns clock starts with ten reset cycles. The test releases reset for 50 cycles, resets for three cycles, checks cleared outputs and allows 15,000 cycles to halt with the expected signature.
+
+| XSIM settings | Outcome |
+|---|---|
+| [Transport with rejection thresholds alone](../evidence/xc7a100tcsg324-1/transport.txt) | Failed at 376,575 ns. [Diagnostic startup VCD](../evidence/xc7a100tcsg324-1/transport-startup.vcd) shows unknown fetch bits by 1,112.840 ns near the first JAL |
+| [Default delays with debug typical](../evidence/xc7a100tcsg324-1/inertial.txt) | PASS at 233,025 ns |
+| [Transport with explicit rejection and error thresholds](../evidence/xc7a100tcsg324-1/explicit.txt) | PASS at 233,025 ns |
+
+The two transport elaborations differ in the explicit addition of -pulse_e 0 and -pulse_int_e 0 to -transport_int_delays -pulse_r 0 -pulse_int_r 0. This isolates simulator pulse handling as the observed sensitivity. It does not identify a physical glitch or prove the absence of one. Clock, SDF, RTL, firmware and timeout stayed fixed. Retain the failed variant for diagnosis. No fast-corner dynamic simulation or board measurements.
+
 ### Performance
 
 C demo fills and sorts 24 elements then checksums them. Each bar is approximately 500 cycles. Cycles include stop overhead. CPI divides elapsed cycles by retirements, excluding the stop from the denominator.
@@ -76,9 +88,12 @@ Run bins and viewer after a complete run. A partial run replaces results.json. I
 ~~~powershell
 vivado.bat -mode batch -source fpga/build.tcl -tclargs xc7a100tcsg324-1
 ./fpga/sim.ps1
+./fpga/timing.ps1 -Mode explicit
 vivado.bat -mode batch -source fpga/build.tcl -tclargs xc7a35tcpg236-1
 ./fpga/sim.ps1 -Part xc7a35tcpg236-1 -Stages synth,route
 ~~~
+
+For the alternate delay runs use -Mode inertial or -Mode transport. The latter deliberately reproduces the failed experiment.
 
 If Tcl cannot launch, confirm the local certificate search path and restart the shell. For a missing glbl module, use the provided simulation script which compiles the Vivado global model. Open build/PART/route.dcp in Vivado to inspect placement. Generated reports live next to that checkpoint. Published reports omit the host field.
 

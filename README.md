@@ -19,7 +19,7 @@ Ubuntu 24.04 under WSL, GCC 13.2, Icarus 12. [Regression log](evidence/validated
 
 * 38 directed programs and 10 seeded programs × 3 configurations = 144 differential simulations. All 38,385 retirement and stop records matched. Three trace tests and two negative controls brought the total to 149.
 * [13/13 mutations detected](evidence/isolated.log). The first-operand forwarding priority assertion caught a stale bypass. A separate cocotb unit test and [SAT proof](evidence/formal.txt) check the branch comparator.
-* Vivado 2026.2 routed both Artix-7 targets. XSIM reproduced the checksum after reset at RTL and on both synthesized and routed functional netlists. No physical testing or bitstream. Board clock skew and I/O remain outside this experiment.
+* Vivado 2026.2 routed both Artix-7 targets. XSIM reproduced the checksum after reset at RTL and on both synthesized and routed functional netlists. The [100T slow-corner simulation](docs/report.md#post-route-delay-experiment) passed with explicit pulse settings. One alternate simulator configuration timed out. No physical testing or bitstream. Board clock skew and I/O remain outside this experiment.
 
 | Workload | Retired | Single-cycle | Interlocked | Forwarded | Cycle reduction |
 | --- | ---: | ---: | ---: | ---: | ---: |
