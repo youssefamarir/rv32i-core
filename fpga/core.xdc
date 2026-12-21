@@ -1,0 +1,5 @@
+create_clock -name cpu -period 25.000 [get_ports clk]
+set_input_delay -clock cpu -max 3 [get_ports rst]
+set_input_delay -clock cpu -min 0.5 [get_ports rst]
+set_output_delay -clock cpu -max 3 [all_outputs]
+set_output_delay -clock cpu -min -0.5 [all_outputs]

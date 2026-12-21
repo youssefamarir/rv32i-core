@@ -1,0 +1,48 @@
+Retirement bins (forwarded pipeline only)
+add      277
+addi     3558
+and      152
+andi     168
+auipc    71
+beq      684
+bge      36
+bgeu     38
+blt      36
+bltu     656
+bne      592
+fence    4
+jal      183
+jalr     127
+lb       90
+lbu      80
+lh       101
+lhu      114
+lui      562
+lw       920
+or       167
+ori      78
+sb       98
+sh       93
+sll      71
+slli     372
+slt      55
+slti     56
+sltiu    52
+sltu     72
+sra      72
+srai     82
+srl      59
+srli     462
+sub      159
+sw       1483
+xor      798
+xori     69
+Branch successor PC equal to PC+4 / other
+beq 570 114
+bge 15 21
+bgeu 16 22
+blt 22 14
+bltu 104 552
+bne 127 465
+Store masks {'1': 23, '2': 24, '3': 43, '4': 22, '8': 29, 'c': 50, 'f': 1483}
+Total 12747

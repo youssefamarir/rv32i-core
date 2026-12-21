@@ -1,5 +1,5 @@
 `timescale 1ns/1ps
-module rv_mem (
+module rv_mem #(parameter ROM_FILE = "") (
   input  logic        clk,
   input  logic        rst,
   input  logic [31:0] i_addr,
@@ -24,6 +24,12 @@ module rv_mem (
 );
   logic [31:0] rom [0:1023];
   logic [31:0] ram [0:1023];
+  if (ROM_FILE != "") begin : g_boot
+    initial begin
+      $readmemh(ROM_FILE, rom);
+      for (integer i = 0; i < 1024; i++) ram[i] = 0;
+    end
+  end
   logic [31:0] sig_q;
   logic        sig_w_q;
   logic [31:0] sig_n_q;

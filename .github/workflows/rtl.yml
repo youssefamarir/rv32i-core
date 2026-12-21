@@ -1,0 +1,31 @@
+name: RTL
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog verilator yosys gcc-riscv64-unknown-elf
+          python3 -m venv .venv
+          .venv/bin/pip install cocotb==2.0.1
+      - run: |
+          verilator --lint-only --top-module rv_top -GPIPELINE=1 -f sim/files.f
+          yosys -s sim/branch.ys
+          .venv/bin/python tools/check_branch.py
+          python3 tools/run_tests.py --vcd
+          python3 tools/bins.py > build/bins.txt
+          python3 tools/viewer.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression
+          path: |
+            build/bins.txt
+            build/results.json
+            build/regression.log
+            build/fail/
+            build/unit/results.xml

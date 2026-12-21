@@ -1,4 +1,6 @@
 import subprocess
+import tempfile
+import shutil
 import sys
 from pathlib import Path
 
@@ -38,28 +40,39 @@ MUTANTS = [
 
 
 def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for folder in ("rtl", "tools", "firmware", "sim"):
+            shutil.copytree(ROOT / folder, root / folder)
+        sweep(root)
+
+
+def sweep(root):
     killed = 0
     total = 0
     lines = []
     for rel, desc, old, new in MUTANTS:
-        path = ROOT / rel
+        path = root / rel
         orig = path.read_text()
         if old not in orig:
             raise SystemExit(f"mutant '{desc}' no longer matches {rel}")
         total += 1
         try:
             path.write_text(orig.replace(old, new, 1))
-            p = subprocess.run([sys.executable, str(ROOT / "tools" / "run_tests.py"), "--no-selftest",
-                                "--log", "build/mutation_run.log"], cwd=ROOT, capture_output=True, text=True)
+            p = subprocess.run([sys.executable, str(root / "tools" / "run_tests.py"), "--no-selftest",
+                                "--log", "build/mutation_run.log"], cwd=root, capture_output=True, text=True)
         finally:
             path.write_text(orig)
         first = next((l[4:] for l in p.stdout.splitlines() if l.startswith("  - ")), "")
+        if p.returncode and (not first or "RESULT: FAIL" not in p.stdout):
+            raise RuntimeError(p.stderr + p.stdout[-500:])
         status = "killed" if p.returncode != 0 else "SURVIVED"
         killed += p.returncode != 0
         lines.append(f"{status:<9} {desc:<46} {first[:110]}")
         print(lines[-1], flush=True)
     summary = f"{killed}/{total} mutants killed by the regression"
     print(summary)
+    (ROOT / "build").mkdir(exist_ok=True)
     (ROOT / "build" / "mutation.log").write_text("\n".join(lines + [summary]) + "\n")
     sys.exit(0 if killed == total else 1)
 
