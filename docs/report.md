@@ -2,7 +2,7 @@
 
 ## What changed
 
-The original [baseline](../evidence/baseline.log) already had two working cores, a cycle trace buffer, C and assembly workloads, and a Python architectural model. Its 149 simulations reproduced at commit 0453f3a46a7e5e03730cbdda197c81caa3d8e257. The Windows evidence used a different compiler, so keep its cycle counts separate. No architectural failure appeared in that baseline. This release adds deterministic FPGA boot, pipeline assertions, stronger negative controls, isolated mutation, cocotb, formal checks, functional bins, trace replay, CI and two implemented designs. See [status](status.md).
+The [baseline regression](../evidence/baseline.log) at `0453f3a` passed all 149 simulations. The current regression adds pipeline assertions alongside the existing Python reference model. A separate XSIM test checks that the FPGA boot image produces the expected checksum after reset. See the [validation summary](status.md) for the scope of each result. The original Windows build used a different compiler, so its cycle counts are reported separately.
 
 ## Verification plan and sign-off
 

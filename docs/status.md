@@ -1,17 +1,18 @@
-# Milestone status
+# Validation summary
 
-Baseline 0453f3a46a7e5e03730cbdda197c81caa3d8e257. [Engineering report](report.md)
+The [engineering report](report.md) describes the test setup, timing constraints and limits of the measurements. The [test matrix](test_matrix.md) links each architectural requirement to a workload and expected behavior.
 
-| Stage | Status | Evidence or next action |
+| Check | Result | Evidence |
 |---|---|---|
-| Audit and reproduction | Completed and verified | [Baseline](../evidence/baseline.log). Native Icarus was absent. Existing Ubuntu WSL reproduced all 149 runs. The prior project used SV and Python subprocesses. |
-| Core contract and integration | Completed and verified within scope | [Specification](spec.md), [architecture](architecture.md). Retained original datapaths. Added FPGA initialization and simulation assertions. |
-| Verification | Completed and verified within scope | [Regression](../evidence/validated.log), [bins](../evidence/bins.txt), [mutants](../evidence/isolated.log), [branch proof](../evidence/formal.txt). No full-core proof or ISA certification. |
-| Vivado environment | Completed and verified operationally | Vivado 2026.2 launched in Tcl and GUI. XSIM, synthesis and route ran on both requested parts. No private licensing data retained here. |
-| FPGA implementation | Completed and verified out of context | [100T](../evidence/xc7a100tcsg324-1/) and [35T](../evidence/xc7a35tcpg236-1/). Both met modeled setup and hold. Both passed functional netlist restart. |
-| Post-route timing simulation | Verified with specified settings | [100T experiments](report.md#post-route-delay-experiment). Default and explicit pulse settings passed. Rejection-only transport timed out. |
-| Physical bring-up and bitstream | Not applicable to subsystem | Future board wrapper, clocking, I/O and complete DRC required. |
-| Benchmark | Completed and verified | C sort, ten seeded workloads and hazard microtests. Cycle comparisons only. |
-| CI | Automated | [Runs](https://github.com/youssefamarir/rv32i-core/actions). Local Vivado separate. |
+| Baseline at `0453f3a` | 149 simulations passed under Ubuntu 24.04 on WSL2 | [Baseline log](../evidence/baseline.log) |
+| Architectural equivalence | 48 programs × 3 configurations, 38,385 retirement and stop events matched | [Regression](../evidence/validated.log) · [Per-run results](../evidence/results.json) |
+| Pipeline control | One load-use bubble with forwarding enabled. A taken branch clears both younger slots | [Load-use trace](../evidence/trace-p_loaduse.txt) · [Branch trace](../evidence/trace-p_branch_flush.txt) |
+| Verification sensitivity | 13 of 13 injected faults detected. Both negative controls failed as expected | [Mutation log](../evidence/isolated.log) |
+| Instruction coverage | All 38 retiring instruction types and all seven legal store masks observed | [Functional bins](../evidence/bins.txt) |
+| Branch comparator | 1,000 cocotb vectors passed. Yosys SAT proved the combinational truth table for all two-state inputs | [Unit test](../evidence/unit.txt) · [Proof](../evidence/formal.txt) |
+| FPGA implementation | Both Artix-7 designs routed and met the 25 ns out-of-context constraint in Vivado 2026.2 | [XC7A100T](../evidence/xc7a100tcsg324-1/) · [XC7A35T](../evidence/xc7a35tcpg236-1/) |
+| Functional netlists | Both targets produced checksum `0x742f8832` after reset at synthesis and after routing | [100T XSIM](../evidence/xc7a100tcsg324-1/xsim.txt) · [35T XSIM](../evidence/xc7a35tcpg236-1/xsim.txt) |
+| Post-route timing simulation | The 100T passed with default delays and explicit pulse settings. Rejection-only transport timed out | [Slow-corner experiment](report.md#post-route-delay-experiment) |
+| Performance | Forwarding reduced the C workload from 13,089 to 9,258 cycles at identical retirement count | [Cycle breakdown](report.md#performance) |
 
-Priorities for a follow-up are board-level clock and I/O integration, a BRAM latency experiment and a second ISA oracle. Compare each change against the recorded retirement streams before comparing performance.
+[GitHub Actions](https://github.com/youssefamarir/rv32i-core/actions) runs lint, the comparator proof, simulation and coverage checks. Vivado runs separately. The formal result covers only the branch comparator. Physical board validation and bitstream generation remain outside the scope of the subsystem build.

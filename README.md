@@ -2,7 +2,7 @@
 
 A five-stage SystemVerilog processor with selectable forwarding, a single-cycle comparison core and an on-chip trace design. Forwarding reduced cycles by **29.3%** on a C sorting workload. The forwarded core routed in **1,995 LUTs** on an XC7A100T with a 25 ns out-of-context constraint.
 
-[Engineering report](docs/report.md) · [Reproduce the build](docs/report.md#reproduction) · [Trace viewer](docs/pipeline.html)
+[Architecture](docs/architecture.md) · [Verification matrix](docs/test_matrix.md) · [Engineering report](docs/report.md) · [FPGA results](docs/report.md#results-and-timing-limits) · [Reproduce the build](docs/report.md#reproduction)
 
 ![datapath](evidence/01-datapath.svg)
 
@@ -77,6 +77,8 @@ Add `-P core_tb.PIPELINE=1 -P core_tb.FORWARD=0` (or `1`) to the `iverilog` line
 
 ## Evidence
 
+The [pipeline trace viewer](docs/pipeline.html) replays five Icarus VCD captures. Download the HTML file and open it locally. In `p_loaduse`, the dependent ADDI stalls at cycle 6, EX receives a bubble at cycle 7, and WB forwards the loaded value at cycle 8. [View the capture](evidence/trace-lab.png) or [inspect the cycle trace](evidence/trace-p_loaduse.txt).
+
 | Image | Shows |
 | --- | --- |
 | [01-datapath.svg](evidence/01-datapath.svg) | Pipeline datapath, bypass paths, hazard and redirect control, trace tap points |
@@ -96,7 +98,7 @@ sim/        self-checking testbenches and source list
 firmware/   smoke test, directed tests, C demo, startup code, linker script
 tools/      ROM conversion, reference model, random generator, regression, trace decoder, evidence
 fpga/       Artix wrapper, XDC and Vivado scripts
-docs/       spec, architecture, test matrix, bugs
+docs/       ISA contract, architecture, verification matrix, trace viewer, engineering report
 evidence/   images, logs, VCDs
 ```
 
