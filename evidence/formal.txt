@@ -1,0 +1,4 @@
+ Yosys 0.33 (git sha1 2584903a060)
+Solving problem with 480 variables and 1229 clauses..
+SAT proof finished - no model found: SUCCESS!
+Yosys 0.33 (git sha1 2584903a060)
